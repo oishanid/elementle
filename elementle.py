@@ -1,6 +1,8 @@
+import random
+
 keys = ("name", "symbol", "number", "group", "period", "type", "state")
 
-elements = [
+data = [
     ("Hydrogen", "H", 1, 1, 1, "nonmetal", "gas"),
     ("Helium", "He", 2, 18, 1, "nonmetal", "gas"),
     ("Lithium", "Li", 3, 1, 2, "metal", "solid"),
@@ -38,3 +40,29 @@ elements = [
     ("Bromine", "Br", 35, 17, 4, "nonmetal", "liquid"),
     ("Krypton", "Kr", 36, 18, 4, "nonmetal", "gas"),
     ]
+
+elements = [dict(zip(keys, row)) for row in data]
+
+
+while True:
+    element = random.choice(elements)
+    tries = 0
+    max_tries = 8
+    while tries < max_tries:
+        guess = input("Guess an element: ").strip().lower()
+        if guess == element["name"].lower():
+            print(f"You chose the right element: {element['name']}! Congratulations!")
+            break
+        else:
+            print("Whoops, try again")
+        tries += 1
+    if tries > 8:
+        print(f"The answer was {element['name']}.")
+
+    cont = input("Would you like to play again (yes/no)? ")
+    if cont.lower().strip() == "yes":
+        continue
+    else:
+        break
+    
+print("Thanks for playing my game!")
