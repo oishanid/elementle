@@ -44,19 +44,45 @@ data = [
 elements = [dict(zip(keys, row)) for row in data]
 
 
+def find_element(name):
+    for e in elements:
+        if e["name"].lower() == name:
+            return e
+    return None
+
+
+def compare(guessed, answer):
+    result = {}
+    for property in ["number", "group", "period"]:
+        ... # match, higher, or lower
+
+    for property in ["type", "state"]:
+        ... # match or no 
+
+    return result
+
 while True:
     element = random.choice(elements)
+
+    won = False
     tries = 0
     max_tries = 8
+
     while tries < max_tries:
         guess = input("Guess an element: ").strip().lower()
-        if guess == element["name"].lower():
+        guessed = find_element(guess)
+        if guessed is None:
+            print("That's not an element I know...")
+            continue
+
+        if guessed == element:
             print(f"You chose the right element: {element['name']}! Congratulations!")
+            won = True
             break
         else:
-            print("Whoops, try again")
+            print(f"Nope, try again. Tries Left: {max_tries - tries - 1}")
         tries += 1
-    if tries > 8:
+    if not won:
         print(f"The answer was {element['name']}.")
 
     cont = input("Would you like to play again (yes/no)? ")
