@@ -53,13 +53,49 @@ def find_element(name):
 
 def compare(guessed, answer):
     result = {}
-    for property in ["number", "group", "period"]:
-        ... # match, higher, or lower
+    for prop in ["number", "group", "period"]:
+        if guessed[prop] == answer[prop]:
+            result[prop] = "match"
+        elif guessed[prop] < answer[prop]:
+            result[prop] = "higher"
+        else:
+            result[prop] = "lower"
 
-    for property in ["type", "state"]:
-        ... # match or no 
+    for prop in ["type", "state"]:
+        if guessed[prop] == answer[prop]:
+            result[prop] = "match"
+        else:
+            result[prop] = "no"
 
+    # Returns a dictionary (ex. {"number": "higher", "group": "lower"...})
     return result
+
+
+GREEN = "\033[92m"
+GRAY = "\033[90m"
+RESET = "\033[0m"
+ARROWS = {"match": "=", "higher": "↑", "lower": "↓"}
+
+def colorize(text, matched):
+    color = GREEN if matched else GRAY
+    return f"{color}{text}{RESET}"
+
+
+def show_guess(guessed, comparison):
+    row = guessed["name"].ljust(10)
+    for prop in ["number", "group", "period"]:
+        text = f"{guessed[prop]} {ARROWS[comparison[prop]]}"
+        row += colorize(text.ljust(9), comparison[prop] == "match")
+
+    for prop in ["type", "state"]:
+        text = f"{guessed[prop]}"
+        row += colorize(text.ljust(9), comparison[prop] == "match")
+
+    print(f"Name     Number  Group    Period     Type     State\n{row}")
+
+
+# Start of program
+print("Welcome to Elementle!\n")
 
 while True:
     element = random.choice(elements)
@@ -69,26 +105,26 @@ while True:
     max_tries = 8
 
     while tries < max_tries:
-        guess = input("Guess an element: ").strip().lower()
-        guessed = find_element(guess)
-        if guessed is None:
-            print("That's not an element I know...")
+        guess = find_element(input("Guess an element: ").strip().lower())
+        if guess is None:
+            print("That's not an element I know...\n")
             continue
-
-        if guessed == element:
+        comparisons = compare(guess, element)
+        show_guess(guess, comparisons)
+        if guess == element:
             print(f"You chose the right element: {element['name']}! Congratulations!")
             won = True
             break
         else:
-            print(f"Nope, try again. Tries Left: {max_tries - tries - 1}")
+            print(f"Nope, try again. Tries Left: {max_tries - tries - 1}\n")
         tries += 1
     if not won:
         print(f"The answer was {element['name']}.")
 
-    cont = input("Would you like to play again (yes/no)? ")
-    if cont.lower().strip() == "yes":
+    cont = input("\nDo you want to play again (Y/N)? ")
+    if cont.lower().strip() == "y":
         continue
     else:
         break
-    
+        
 print("Thanks for playing my game!")
