@@ -82,49 +82,53 @@ def colorize(text, matched):
 
 
 def show_guess(guessed, comparison):
-    row = guessed["name"].ljust(10)
+    row = guessed["name"].ljust(12)
     for prop in ["number", "group", "period"]:
         text = f"{guessed[prop]} {ARROWS[comparison[prop]]}"
-        row += colorize(text.ljust(9), comparison[prop] == "match")
+        row += colorize(text.ljust(11), comparison[prop] == "match")
 
     for prop in ["type", "state"]:
         text = f"{guessed[prop]}"
-        row += colorize(text.ljust(9), comparison[prop] == "match")
+        row += colorize(text.ljust(11), comparison[prop] == "match")
 
-    print(f"Name     Number  Group    Period     Type     State\n{row}")
+    print(f"{'Name'.ljust(12)}{'Number'.ljust(11)}{'Group'.ljust(11)}{'Period'.ljust(11)}{'Type'.ljust(11)}{'State'.ljust(11)}\n{row}")
 
 
 # Start of program
-print("Welcome to Elementle!\n")
+print("Welcome to Elementle!")
+print(f"{GREEN}Green{RESET} = match, {GRAY}Gray{RESET} = no match, ↑ = answer is higher, ↓ = answer is lower\n")
 
-while True:
-    element = random.choice(elements)
+try:
+    while True:
+        element = random.choice(elements)
 
-    won = False
-    tries = 0
-    max_tries = 8
+        won = False
+        tries = 0
+        max_tries = 8
 
-    while tries < max_tries:
-        guess = find_element(input("Guess an element: ").strip().lower())
-        if guess is None:
-            print("That's not an element I know...\n")
+        while tries < max_tries:
+            guess = find_element(input("Guess an element: ").strip().lower())
+            if guess is None:
+                print("That's not an element I know...\n")
+                continue
+            comparisons = compare(guess, element)
+            show_guess(guess, comparisons)
+            if guess == element:
+                print(f"You chose the right element: {element['name']}! Congratulations!")
+                won = True
+                break
+            else:
+                print(f"Nope, try again. Tries Left: {max_tries - tries - 1}\n")
+            tries += 1
+        if not won:
+            print(f"The answer was {element['name']}.")
+
+        cont = input("\nDo you want to play again (Y/N)? ")
+        if cont.lower().strip().startswith("y"):
             continue
-        comparisons = compare(guess, element)
-        show_guess(guess, comparisons)
-        if guess == element:
-            print(f"You chose the right element: {element['name']}! Congratulations!")
-            won = True
-            break
         else:
-            print(f"Nope, try again. Tries Left: {max_tries - tries - 1}\n")
-        tries += 1
-    if not won:
-        print(f"The answer was {element['name']}.")
+            break
+except (KeyboardInterrupt, EOFError):
+    print()
 
-    cont = input("\nDo you want to play again (Y/N)? ")
-    if cont.lower().strip() == "y":
-        continue
-    else:
-        break
-        
 print("Thanks for playing my game!")
